@@ -4,3 +4,4 @@ pythermalcomfort==3.7.1
 numba>=0.58
 openpyxl>=3.1
 XlsxWriter>=3.1
+scipy>=1.10

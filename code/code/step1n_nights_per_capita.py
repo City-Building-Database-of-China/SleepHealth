@@ -41,7 +41,7 @@ import step1_compute_set as S1          # reuse the pipeline exactly (main() is 
 def night_ids(dt_series, hours):
     """Night index of each record (day-of-year of the evening on which the night starts)."""
     md = dt_series.astype(str).str.extract(r'(\d{1,2})/(\d{1,2})')
-    doy = pd.to_datetime('2000-' + md[0] + '-' + md[1], format='%Y-%m-%d', errors='coerce').dt.dayofyear.to_numpy()
+    doy = pd.to_datetime('2000-' + md[0] + '-' + md[1], format='%Y-%m-%d', errors='coerce').dt.day_of_year.to_numpy()
     if np.isnan(doy).any():
         raise ValueError("cannot parse month/day from Date/Time")
     h = np.asarray(hours)
@@ -121,7 +121,7 @@ def per_capita(rows, city):
     city_res_pop = float(pl['Total_Pop'].sum())
     out = []
     for (st, sc), sub in df.groupby(['Strategy', 'Scenario']):
-        sph = spn = stp = 0.0; matched = 0; keys = {}; dup = False
+        sph = spn = stp = 0.0; keys = {}; dup = False
         for bid, grp in sub.groupby('PrototypeID'):
             meta = S1.parse_sheet_metadata(bid)
             if meta is None:
@@ -140,7 +140,6 @@ def per_capita(rows, city):
             if (bt, ci_, fn) in keys:
                 dup = True
             keys[(bt, ci_, fn)] = bid
-            matched += 1
             apf = tp / fn
             stp += tp
             sph += apf * grp['Discomfort_Hours'].sum()
@@ -152,7 +151,7 @@ def per_capita(rows, city):
                     'Hours_Per_Resident': sph / stp if stp else np.nan,
                     'Nights_Per_Resident': spn / stp if stp else np.nan,
                     'Hours_Per_Disrupted_Night': sph / spn if spn else np.nan,
-                    'Total_Population': stp, 'Matched_Buildings': matched,
+                    'Total_Population': stp,
                     'City_Residential_Population': city_res_pop})
     return out
 

@@ -54,7 +54,6 @@ from core.input_discovery import discover_indoor_records
 from core.epw_pressure import pressure_for_times, resolve_epw_file, parse_hours
 from core.run_report import add_problem, reset_problems, write_problems, remove_stale
 
-BASELINE_LABEL = "Mixed(26/27C)"
 
 # ── Export control ──
 # Keep the detailed Excel archive, but make it faster and visible.
@@ -149,7 +148,7 @@ def process_single_building(args):
             ncs = set_vals[night_cooling_f]
             nt  = int(np.sum(night_cooling_f))
             uh  = int(np.sum(ncs > SET_THRESHOLD))
-            summary_rows.append({'Temperature_Basis':BASELINE_LABEL,'Strategy':strategy_label,'City':city_pinyin,
+            summary_rows.append({'Strategy':strategy_label,'City':city_pinyin,
                 'Scenario':scenario_label,'PrototypeID':bld_id,'Floor':nm,'Night_Total_Hours':nt,'Discomfort_Hours':uh})
 
         if not summary_rows:
@@ -452,15 +451,12 @@ def compute_per_capita(all_summary, city):
 
             sph = 0.0
             stp = 0.0
-            matched_buildings = 0
-            unmatched_buildings = 0
             seen_keys = {}
             duplicates = []
 
             for bid, grp in sub.groupby('PrototypeID'):
                 meta = parse_sheet_metadata(bid)
                 if meta is None:
-                    unmatched_buildings += 1
                     unmatched_ids.add(bid)
                     continue
 
@@ -480,13 +476,11 @@ def compute_per_capita(all_summary, city):
                     ]
 
                 if mt.empty:
-                    unmatched_buildings += 1
                     unmatched_ids.add(bid)
                     continue
 
                 tp = float(mt['Total_Pop'].values[0])
                 if tp <= 0:
-                    unmatched_buildings += 1
                     unmatched_ids.add(bid)
                     continue
 
@@ -498,7 +492,6 @@ def compute_per_capita(all_summary, city):
                     duplicates.append(f"{seen_keys[key]} & {bid} → (LandNum={bt}, Cluster={ci_}, Fnum={fn})")
                 seen_keys[key] = bid
 
-                matched_buildings += 1
                 apf = tp / fn
                 stp += tp
 
@@ -515,15 +508,12 @@ def compute_per_capita(all_summary, city):
 
             hpr = sph / stp if stp > 0 else 0.0
             results.append({
-                'Temperature_Basis': BASELINE_LABEL,
                 'Strategy': st,
                 'City': city_en,
                 'Scenario': sc,
                 'Total_Person_Hours': sph,
                 'Total_Population': stp,
                 'Hours_Per_Resident': hpr,
-                'Matched_Buildings': matched_buildings,
-                'Unmatched_Buildings': unmatched_buildings,
                 # Population of residential buildings that have a population
                 # record (cluster map ∩ population table), and the share of it
                 # represented by the simulated prototypes. The join rate is

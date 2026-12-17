@@ -13,7 +13,7 @@ CLO = 0.8
 # Indoor air velocity [m/s]
 AIR_VELOCITY = 0.1
 
-# Relative humidity upper limit under AC [%] (dehumidification effect)
+# Relative-humidity ceiling applied to the SET input [%]
 RH_LIMIT = 60.0
 
 # Legacy standard pressure retained only for compatibility with external scripts.

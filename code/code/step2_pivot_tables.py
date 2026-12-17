@@ -124,8 +124,7 @@ def build_pivot_b():
                 new_row = {'City':city,'Scenario':BASELINE_SCENARIO,'Strategy':st,
                            'Hours_Per_Resident':s1_val,
                            'Total_Person_Hours':s1_rows['Total_Person_Hours'].values[0],
-                           'Total_Population':s1_rows['Total_Population'].values[0],
-                           'Temperature_Basis':s1_rows['Temperature_Basis'].values[0]}
+                           'Total_Population':s1_rows['Total_Population'].values[0]}
                 df = pd.concat([df, pd.DataFrame([new_row])], ignore_index=True)
 
     df['city_en'] = _map_city(df['City'])

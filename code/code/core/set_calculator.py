@@ -20,8 +20,8 @@ from pythermalcomfort.models import set_tmp
 def calculate_constrained_rh(tdb, w_kg_kg, p_pa, rh_limit):
     """
     Calculate relative humidity from dry-bulb temperature, humidity ratio,
-    and atmospheric pressure. Clamp values exceeding rh_limit to simulate
-    AC dehumidification.
+    and atmospheric pressure. Clamp values exceeding rh_limit, the
+    relative-humidity ceiling applied to the SET input.
 
     Fully vectorized — inputs are numpy arrays.
 
@@ -29,7 +29,7 @@ def calculate_constrained_rh(tdb, w_kg_kg, p_pa, rh_limit):
         tdb: dry-bulb temperature [°C]
         w_kg_kg: humidity ratio [kg/kg]
         p_pa: atmospheric pressure [Pa]
-        rh_limit: RH upper bound [%] (simulates AC dehumidification)
+        rh_limit: relative-humidity ceiling applied to the SET input [%]
 
     Returns:
         constrained relative humidity array [%]
@@ -48,7 +48,7 @@ def calculate_constrained_rh(tdb, w_kg_kg, p_pa, rh_limit):
     rh = (e / es) * 100
     rh = np.clip(rh, 0.1, 100.0)
 
-    # Apply AC dehumidification upper limit
+    # Apply the relative-humidity ceiling
     return np.where(rh > rh_limit, rh_limit, rh)
 
 
